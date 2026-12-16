@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurnoLab · Agenda de turnos</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+<body>
+  <a class="skip" href="#workspace">Ir al contenido</a>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="/"> <span class="mark" aria-hidden="true"></span> TurnoLab</a>
+      <nav hidden aria-label="Navegación principal"><button id="nav-inicio">Inicio</button>
+        <button id="nav-agenda">Reservar</button>
+        <button id="nav-reservas" hidden>Mis reservas</button>
+        <button id="nav-configurar" hidden>Crear espacio</button>
+        <button id="nav-admin" hidden>Administración</button>
+      </nav>
+      <button id="logout" class="session" hidden>Cerrar sesión</button>
+    </div>
+  </header>
+  <main>
+    <img id="clinic-logo" alt="" hidden>
+    <div hidden class="page-title" id="workspace"><h1 id="title">TurnoLab</h1>
+      <p id="subtitle">Elige un espacio y consulta sus horarios.</p></div>
+    <div class="notice" id="feedback" role="status" aria-live="polite"></div>
+    <section id="access">
+      <div class="pitch">
+        <div class="tl-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4M17 3v4M3 10h18M9 15l2 2 4-4"/></svg></div>
+        <h1 id="greeting">Tu tiempo,<br>tu agenda.</h1>
+        <p id="lead">Reserva una cita o crea la agenda de tu negocio con una sola cuenta.</p>
+      </div>
+      <div class="auth-box"><h2 id="auth-title">Iniciar sesión</h2><form id="auth">
+            <p id="auth-intro" class="muted">Entra para reservar o gestionar tu agenda.</p>
+            <label id="name-label" hidden>Nombre completo <input id="name" autocomplete="name" minlength="3" maxlength="80"></label>
+            <label>Correo <input id="email" type="email" autocomplete="username" maxlength="120" required></label>
+            <label>Contraseña <input id="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label>
+            <button class="primary" type="submit" id="auth-submit">Iniciar sesión</button>
+            <button class="outline" type="button" id="auth-mode">Crear cuenta</button>
+          </form></div>
+    </section>
+    <section id="choices" hidden>
+      <div id="actions">
+        <button data-go="buscar"><i aria-hidden="true">↗</i><strong>Reservar una cita</strong><span>Elige dónde, con quién y a qué hora.</span></button>
+        <button data-go="configurar"><i aria-hidden="true">＋</i><strong>Crear mi espacio</strong><span>Publica los servicios y horarios de tu negocio.</span></button>
+        <button data-go="reservas"><i aria-hidden="true">↗</i><strong>Mis reservas</strong><span>Consulta tus citas y descarga comprobantes.</span></button>
+        <button data-go="admin"><i aria-hidden="true">↗</i><strong>Administrar agenda</strong><span>Gestiona horarios, profesionales y turnos.</span></button>
+      </div>
+      <p id="professional-note">¿Trabajas en una clínica? Pide al responsable que vincule el correo de tu cuenta en Administración.</p>
+    </section>
+    <section id="directory" hidden><label>Buscar por nombre, servicio o dirección<input type="search" id="query" placeholder="Ej. Dental Sonrisa"></label><div id="locations"></div></section>
+    <div id="agenda" hidden class="workspace">
+      <section class="schedule" aria-labelledby="schedule-title">
+        <div class="schedule-bar"><h2 id="schedule-title">Disponibilidad</h2></div>
+        <div class="filters">
+          <label>Espacio <select id="lab" required aria-label="Espacio" aria-controls="slots"></select></label>
+          <label>Fecha <input id="day" type="date" required aria-controls="slots"></label>
+          <label style="grid-column:1/-1">Servicio<select id="service"></select></label>
+        </div>
+        <section id="team" hidden>
+          <h3>Elige a tu profesional</h3>
+          <div id="doctors"></div>
+        </section>
+        <details id="staff" hidden>
+          <summary>Agregar profesional</summary>
+          <form id="doctor-form">
+            <label>Nombre público<input required id="doctor-name" maxlength="42" placeholder="Dra. Ana Pérez"></label>
+            <label>Especialidad<input required id="specialty" maxlength="60" placeholder="Odontología general"></label>
+            <label>Correo de su cuenta de TurnoLab<input type="email" id="doctor-email" placeholder="Opcional"></label>
+            <small>Verifica la dirección. Esa cuenta podrá consultar los pacientes de su agenda y cambiar sus horarios. Sin correo, la clínica gestiona la agenda.</small>
+            <p role="alert" id="staff-error"></p>
+            <button class="primary">Agregar a la clínica</button>
+          </form>
+        </details>
+        <div id="share" hidden><div><strong>Enlace de tu agenda</strong><a id="clinic-link" target="_blank" rel="noopener"></a><small id="local-note" hidden>Enlace local. Solo abre en esta computadora.</small></div><button type="button" class="outline" id="copy-link">Copiar enlace</button></div>
+        <details id="preferences" hidden>
+          <summary>Personalizar agenda</summary>
+          <form id="rules">
+            <h3>Días de atención</h3>
+            <div id="week"></div>
+            <div class="pair"><label>Apertura<input type="time" id="inicio" required></label><label>Cierre<input type="time" id="fin" required></label></div>
+            <h3>Comida <small>Opcional</small></h3>
+            <div class="pair"><label>Salida<input type="time" id="comida"></label><label>Regreso<input type="time" id="regreso"></label></div>
+            <div id="clinic-services"><h3>Servicios</h3>
+            <div id="services"></div>
+            <button class="outline" type="button" id="add-service">+ Agregar servicio</button></div>
+            <h3>Vacaciones y cierres</h3>
+            <div id="holidays"></div>
+            <button class="outline" type="button" id="add-holiday">+ Agregar fechas</button>
+            <p class="muted">Los cierres incluyen ambos días. Los cambios conservan el precio y la duración de las citas confirmadas.</p>
+            <p id="rules-error" role="alert"></p>
+            <button class="primary">Guardar agenda</button>
+          </form>
+        </details>
+        <div class="month">
+          <div class="month-toolbar">
+            <h3 id="month-title">Calendario</h3>
+            <div class="month-controls"><button type="button" id="previous-month" aria-label="Mes anterior"><span class="chevron prev" aria-hidden="true"></span></button><button type="button" id="next-month" aria-label="Mes siguiente"><span class="chevron" aria-hidden="true"></span></button></div>
+          </div>
+          <div class="weekday" aria-hidden="true"><span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span></div>
+          <div class="calendar" id="calendar" role="group" aria-labelledby="month-title"></div>
+          <p id="calendar-status" class="muted" role="status"></p>
+        </div>
+        <div class="schedule-heading"><h3 id="date-label">Horarios</h3><span id="count"></span></div>
+        <fieldset id="hours" disabled><legend class="sr-only">Horarios de inicio</legend><div id="slots"></div></fieldset>
+        <p id="agenda-status" class="muted" role="status"></p>
+      </section>
+      <aside aria-label="Acciones del turno" class="side">
+        <section class="inspector" aria-labelledby="inspector-title">
+          <h2 id="inspector-title">Tu reserva</h2>
+          <div id="space-profile" class="space-profile" hidden><span id="space-logo" hidden></span><div><strong id="space-purpose"></strong><p id="space-address"></p></div></div>
+          <dl class="selection" id="selection"><div><dt>Espacio</dt><dd id="summary-lab">—</dd></div><div><dt>Servicio</dt><dd id="cost"></dd></div><div><dt>Horario</dt><dd id="summary-hour">Selecciona un turno</dd></div></dl>
+          
+          <div id="action" hidden>
+            <p class="muted" id="action-user"></p>
+            <button class="primary" id="submit" disabled>Confirmar reserva</button>
+          </div>
+          <div class="receipt" id="receipt" hidden><p id="receipt-folio"></p><div id="mail-info"></div><a class="outline" id="receipt-pdf" href="/">Descargar comprobante PDF</a></div>
+        </section>
+      </aside>
+    </div>
+    <section id="reservas" class="schedule" hidden aria-labelledby="bookings-title">
+      <div class="schedule-bar"><h2 id="bookings-title">Historial de reservas</h2></div>
+      <div id="booking-list" class="booking-list"></div>
+    </section>
+    <section id="admin-summary" class="schedule admin-summary" hidden aria-labelledby="admin-summary-title">
+      <div class="schedule-bar"><h2 id="admin-summary-title">Turnos de todos tus espacios</h2></div>
+      <div id="admin-list" class="booking-list"></div>
+    </section>
+    <section id="setup" class="setup" hidden aria-labelledby="setup-title">
+      <ol class="steps" aria-label="Pasos de configuración"><li>Propósito</li><li>Datos del espacio</li><li>Logo</li></ol>
+      <form id="setup-form">
+        <div id="setup-step-0"><h2 id="setup-title">¿Para qué usarás TurnoLab?</h2><p>Cuéntanos qué servicios o actividades necesitan una agenda.</p>
+          <label>Propósito <input id="purpose" list="purposes" placeholder="Por ejemplo, consultas dentales" minlength="3" maxlength="60" required></label>
+          <datalist id="purposes"><option value="Consultorio dental"><option value="Consulta médica"><option value="Tutorías"><option value="Prácticas de laboratorio"></datalist>
+        </div>
+        <div id="setup-step-1" hidden><h2>¿Cómo se llama tu espacio?</h2><p>Estos datos aparecerán en tu agenda y en los comprobantes.</p>
+          <label>Nombre del espacio <input id="space-name" minlength="2" maxlength="70" required disabled></label>
+          <label>Ruta de la agenda<input id="slug" maxlength="60" placeholder="dental-sonrisa" disabled></label>
+          <small id="preview-url">Deja la ruta vacía para generarla a partir del nombre.</small>
+          <label>Dirección <input id="address" minlength="5" maxlength="140" required disabled></label>
+          <label>Instrucciones adicionales <input id="instructions" maxlength="140" placeholder="Opcional" disabled></label>
+        </div>
+        <div id="setup-step-2" hidden><h2>Agrega tu logo</h2><p>El logo aparecerá al elegir tu espacio. También puedes continuar sin imagen.</p>
+          <div id="logo-preview" hidden></div>
+          <label>Logo <input id="logo" type="file" accept="image/png,image/jpeg,image/webp" disabled></label>
+          <p id="logo-status" role="status" class="muted">PNG, JPG o WebP. El navegador prepara una versión ligera.</p>
+        </div>
+        <div class="setup-actions"><button id="setup-back" type="button" class="outline" hidden>Anterior</button><button id="setup-next" class="primary" type="submit">Continuar</button></div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>
