@@ -11,7 +11,10 @@ lock = threading.Lock()
 
 def client():
     try:
-        config=json.loads(Path(os.getenv('TURNOLAB_GOOGLE_JSON',folder/'google.json')).read_text('utf-8-sig'))['installed']
+        file=folder/'google.json'
+        if not file.exists():
+            file=Path.home()/'Documents/Codex/.turnolab/google.json'
+        config=json.loads(Path(os.getenv('TURNOLAB_GOOGLE_JSON',file)).read_text('utf-8-sig'))['installed']
         if config['client_id'].endswith('.apps.googleusercontent.com') and config.get('client_secret'):
             return config
     except (OSError,ValueError,KeyError,TypeError,AttributeError):
