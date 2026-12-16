@@ -11,6 +11,10 @@ def public_server(path,host='127.0.0.1'):
             del os.environ[key]
     os.environ['TURNOLAB_DEMO']='1'
     http=server.create_server(host,0,path)
+    seed(path)
+    return protect_demo(http,host)
+
+def seed(path):
     user=dict(nombre='Responsable Dental Sonrisa',correo='titular@example.test',password=secrets.token_urlsafe(32))
     server.create_account(path,user)
     token,_=server.sign_in(path,user)
@@ -19,6 +23,7 @@ def public_server(path,host='127.0.0.1'):
         proposito='Consulta dental',direccion='Prueba de aula. Usa datos ficticios.',instrucciones='Ejemplo sin cita real.'),owner)
     for name in ['Dra. Ana Ríos','Dr. Luis Pérez']:
         server.add_doctor(path,dict(laboratorio=space['id'],nombre=name,especialidad='Odontología general'),owner)
+def protect_demo(http,host):
     class Mobile(http.RequestHandlerClass):
         def log_message(self,*args): pass
         def send_header(self,k,v):

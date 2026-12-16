@@ -10,8 +10,13 @@ if(mobileLab){
     info.textContent='Usa correo y contraseña. Esta liga aún no está autorizada para Google.';
     fetch('/api/google/status').then(r=>r.json()).then(data=>{
       if(data.google){
+        if(data.personal){
+          banner.textContent='Dental Sonrisa · Prueba personal con correo real. No ingreses datos médicos.';
+          document.querySelectorAll('#auth label,#auth-submit,#auth-mode').forEach(el=>el.hidden=true);
+          document.getElementById('auth-intro').textContent='Usa la cuenta de Google autorizada para recibir tus avisos.';
+        }
         document.getElementById('google-access').hidden=false;
-        divider.hidden=false;
+        divider.hidden=!!data.personal;
         info.hidden=true;
       }
     }).catch(()=>{});

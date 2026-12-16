@@ -7,6 +7,7 @@ from http.cookies import SimpleCookie
 from local_config import folder
 
 pending = {}
+mobile_config = None
 lock = threading.Lock()
 
 def client():
@@ -54,6 +55,9 @@ def identity(config,redirect,query,header):
         profile=json.load(response)
     if profile.get('email_verified') is not True or not profile.get('sub') or not profile.get('email'):
         raise ValueError()
+    allowed=os.getenv('TURNOLAB_MOBILE_RECIPIENT')
+    if allowed and profile['email'].lower()!=allowed:
+        raise ValueError('Cuenta de prueba distinta')
     if item[4]: profile["route"]=item[4]
     return profile
 
@@ -63,6 +67,8 @@ def web_client(host):
     if not host or origin!='https://'+host:
         return None,None
     callback=origin+'/api/google/callback'
+    if mobile_config:
+        return mobile_config,callback
     try:
         file=Path(os.environ['TURNOLAB_GOOGLE_WEB_JSON'])
         config=json.loads(file.read_text('utf-8-sig'))['web']

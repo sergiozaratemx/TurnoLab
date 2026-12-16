@@ -29,3 +29,11 @@ Reinicia **Abrir TurnoLab.cmd**. Usa una cuenta con correo real y una reserva nu
 
 ## Google en una dirección HTTPS
 La prueba local por Wi-Fi usa únicamente correo y contraseña. Para una dirección HTTPS propia y estable, configura en Google Cloud un cliente de tipo Aplicación web. Registra la URI exacta https://TU-DOMINIO/api/google/callback y descarga su JSON fuera del repositorio. En el proceso del servidor configura TURNOLAB_PUBLIC_ORIGIN con https://TU-DOMINIO y TURNOLAB_GOOGLE_WEB_JSON con la ruta absoluta del archivo. El proxy HTTPS debe conservar el Host original. No expongas el servidor con cuentas de aula ni publiques las credenciales. La prueba Wi-Fi sigue sin utilizar Google.
+
+## Prueba personal en el teléfono con correo real
+El iniciador **Abrir movil con Google.cmd** es independiente del modo de aula y de las demostraciones sin correo. En esta modalidad únicamente puede entrar la cuenta de Google que conectaste como remitente. Usa datos ficticios para la consulta. Requiere Internet y Windows x64.
+
+1. Configura el cliente de escritorio, habilita Gmail y ejecuta **Conectar Gmail.cmd**. Crea también un cliente de tipo Aplicación web en Google Cloud. Almacena su JSON fuera del repositorio. El primer inicio móvil pide la ruta y guarda una copia cifrada con el perfil de Windows.
+2. Ejecuta **Abrir movil con Google.cmd**. En Clientes, edita el cliente web y reemplaza la URI de redireccionamiento anterior por la que imprime la consola, incluida la terminación /api/google/callback. Guarda y pulsa Enter en la consola. Abre desde Safari o Chrome el enlace que termina en /dental-sonrisa. Si Google todavía no reconoce el cambio, espera y reintenta.
+3. La dirección es temporal. No vuelvas a iniciar el túnel mientras el anterior esté activo. Cuando cambie, sustituye la URI en Google y desecha la liga anterior. Al terminar retira las URI temporales que ya no uses.
+4. La base separada dental-mobile.sqlite3 se guarda en %LOCALAPPDATA%\TurnoLab. Mantén la consola abierta y la laptop conectada para procesar avisos. La confirmación se programa al reservar. Solo las reservas con más de 24 horas de anticipación programan recordatorio. Una cancelación elimina el aviso pendiente.

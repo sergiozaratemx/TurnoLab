@@ -5,6 +5,39 @@ from urllib.parse import parse_qs,urlsplit
 import server,google_access as oauth
 
 class GoogleTest(unittest.TestCase):
+    def test_mobile_recipient(self):
+        redirect='https://agenda.example.org/api/google/callback'
+        cfg=dict(client_id='test',client_secret='example')
+        with patch.dict('os.environ',TURNOLAB_MOBILE_RECIPIENT='owner@example.org'):
+            for email in ('other@example.org','owner@example.org'):
+                url,nonce=oauth.start(cfg,redirect,'dental-sonrisa')
+                q=parse_qs(urlsplit(url).query)
+                q['code']=['test']
+                profile=dict(sub='abc',email_verified=True,email=email)
+                with patch.object(oauth,'urlopen',side_effect=[io.BytesIO(b'{"access_token":"test"}'),io.BytesIO(json.dumps(profile).encode())]):
+                    if email.startswith('other'):
+                        with self.assertRaises(ValueError):
+                            oauth.identity(cfg,redirect,q,'tl_oauth='+nonce)
+                    else:
+                        self.assertEqual(oauth.identity(cfg,redirect,q,'tl_oauth='+nonce)['route'],'dental-sonrisa')
+
+    def test_live_mobile(self):
+        import mobile_live, threading
+        from http.client import HTTPConnection
+        host='test.trycloudflare.com'
+        origin='https://'+host
+        with tempfile.TemporaryDirectory() as tmp, patch.dict('os.environ'), mobile_live.live_server(origin,0,Path(tmp)/'m.db','owner@example.org') as http:
+            threading.Thread(target=http.serve_forever,daemon=True).start()
+            try:
+                for url,method,source,status in [('/api/google/status','GET',origin,200),('/api/registro','POST',origin,403),('/api/reservas','POST','https://other.example',403),('/dental-sonrisa','GET',origin,200)]:
+                    conn=HTTPConnection('127.0.0.1',http.server_port,timeout=5)
+                    conn.request(method,url,headers={'Host':host,'X-Forwarded-Proto':'https','Origin':source})
+                    with conn.getresponse() as response:
+                        self.assertEqual(response.status,status)
+                    conn.close()
+            finally:
+                http.shutdown()
+
     def test_session_and_collision(self):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'test.db'
