@@ -3,3 +3,7 @@
 .env*
 __pycache__/
 TurnoLab-Entrega.zip
+
+client_secret*.json
+google.json
+gmail.dat

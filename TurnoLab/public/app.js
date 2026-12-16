@@ -794,3 +794,22 @@ try {
   account = session;
   showScreen('inicio');
 } catch (error) { say(error.message, 'error'); }
+
+const googleNote=$('google-note');
+function explainGoogle(message){
+  googleNote.hidden=false;
+  googleNote.textContent=message;
+}
+const googleError=new URLSearchParams(location.search).get('google');
+if(googleError){
+  explainGoogle(googleError==='existing'?'Ya registraste este correo. Entra con tu contraseña para proteger tu cuenta.':
+    googleError==='config'?'Falta configurar Google en este equipo.':'No se completó el acceso con Google. Vuelve a intentarlo.');
+  history.replaceState(null,'',location.pathname);
+}
+$('google-access').onclick=async()=>{
+  try{
+    const status=await request('/api/google/status');
+    if(status.google) location.assign('/api/google/start');
+    else explainGoogle('Falta configurar el cliente de Google en este equipo. Puedes entrar con correo y contraseña.');
+  }catch(e){explainGoogle(e.message);}
+};

@@ -1,5 +1,5 @@
 import argparse
-import notices
+import notices, google_access, local_config
 import threading
 import base64
 import binascii
@@ -610,6 +610,29 @@ def seed_classroom(path):
                    role='administrador', existing_ok=True)
 
 
+def google_session(path,profile):
+    email=profile['email'].lower().strip()
+    name=' '.join((profile.get('name') or email.split('@')[0]).split())[:80]
+    with closing(connect(path)) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        db.execute('CREATE TABLE IF NOT EXISTS google_users (sub TEXT PRIMARY KEY, account INTEGER UNIQUE REFERENCES accounts(id))')
+        row=db.execute('SELECT account FROM google_users WHERE sub=?',(profile['sub'],)).fetchone()
+        if row:
+            account=row[0]
+            if db.execute('SELECT email FROM accounts WHERE id=?',(account,)).fetchone()[0]!=email:
+                raise ValueError()
+        else:
+            if db.execute('SELECT 1 FROM accounts WHERE email=?',(email,)).fetchone():
+                raise RequestError(409,'Entra con tu contraseña.')
+            salt=secrets.token_hex(16)
+            account=db.execute('INSERT INTO accounts(name,email,salt,password,role) VALUES(?,?,?,?,?)',
+                (name,email,salt,password_hash(secrets.token_urlsafe(48),salt),'estudiante')).lastrowid
+            db.execute('INSERT INTO google_users VALUES(?,?)',(profile['sub'],account))
+        token=secrets.token_urlsafe(32)
+        db.execute('INSERT INTO sessions VALUES(?,?,?)',(session_digest(token),account,int(time.time())+28800))
+        return token
+
+
 def create_server(host, port, db_path, classroom=False):
     initialize(db_path)
     if classroom:
@@ -654,8 +677,47 @@ def create_server(host, port, db_path, classroom=False):
                 raise RequestError(400, 'La solicitud debe ser un objeto JSON.')
             return payload
 
+        def log_request(self, code='-', size='-'):
+            self.log_message('%s %s %s',self.command,self.path.split('?')[0],code)
+
+        def google(self, request):
+            config=google_access.client()
+            port=self.server.server_port
+            origin=f'127.0.0.1:{port}'
+            if self.headers.get('Host')!=origin:
+                self.send_json(400,{'mensaje':'Usa el enlace local 127.0.0.1 del iniciador.'})
+                return
+            if request.path=='/api/google/status':
+                self.send_json(200,dict(google=bool(config),correo=notices.configured()))
+                return
+            redirect=f'http://{origin}/api/google/callback'
+            cookie='tl_oauth=; Max-Age=0; Path=/api/google; HttpOnly; SameSite=Lax'
+            location='/?google=config'
+            if config and request.path=='/api/google/start':
+                location,nonce=google_access.start(config,redirect)
+                cookie=f'tl_oauth={nonce}; Max-Age=600; Path=/api/google; HttpOnly; SameSite=Lax'
+            elif config:
+                try:
+                    profile=google_access.identity(config,redirect,parse_qs(request.query),self.headers.get('Cookie',''))
+                    token=google_session(db_path,profile)
+                    cookie=f'turnolab={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'
+                    location='/'
+                except RequestError:
+                    location='/?google=existing'
+                except Exception:
+                    location='/?google=failed'
+            self.send_response(303)
+            self.send_header('Cache-Control','no-store')
+            self.send_header('Referrer-Policy','no-referrer')
+            self.send_header('Location',location)
+            self.send_header('Set-Cookie',cookie)
+            self.end_headers()
+
         def do_GET(self):
             request = urlsplit(self.path)
+            if request.path in ('/api/google/start','/api/google/status','/api/google/callback'):
+                self.google(request)
+                return
             slug = parse_qs(request.query,keep_blank_values=True).get('ruta',[None])[0]
             only = None
             if slug is not None and request.path in ('/api/laboratorios','/api/reservas'):
@@ -785,6 +847,7 @@ if __name__ == '__main__':
     parser.add_argument('--aula', action='store_true', help='Crea las cuentas de práctica en la base local.')
     parser.add_argument('--abrir', action='store_true', help='Abre TurnoLab en el navegador predeterminado.')
     options = parser.parse_args()
+    local_config.load_mail()
     with create_server('127.0.0.1', options.port, options.db, options.aula) as server:
         url = f'http://127.0.0.1:{server.server_port}'
         print(f'TurnoLab disponible en {url}', flush=True)
