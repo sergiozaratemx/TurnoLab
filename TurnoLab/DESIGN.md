@@ -7,3 +7,6 @@ La interfaz usa negro para navegación, gris claro para el fondo y blanco para s
 ## Direction contract
 
 **Tesis.** Una agenda operativa con una vista de horarios y un panel que cambia según la tarea. **Composición.** Barra de navegación oscura, encabezado compacto, agenda de escritorio a la izquierda y contexto de reserva a la derecha. **Forma.** Implementación directa en código. La evidencia para el informe son capturas de una reserva y un bloqueo ejecutados.
+
+## Identidad del consultorio
+La marca de TurnoLab combina calendario y reloj. El acceso conserva Google, correo y registro en la misma vista. Cada espacio define su propio color y logotipo. El color se recupera por ruta al entrar y el texto cambia según la luminancia del fondo. En pantallas pequeñas, el acceso directo mantiene el nombre y la dirección del consultorio.

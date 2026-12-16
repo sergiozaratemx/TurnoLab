@@ -111,6 +111,7 @@ def initialize(path):
                     db.execute(f'ALTER TABLE {table} ADD COLUMN {field} {spec}')
 
 
+        db.execute('CREATE TABLE IF NOT EXISTS branding (lab TEXT PRIMARY KEY, color TEXT NOT NULL)')
         db.execute('CREATE TABLE IF NOT EXISTS routes (lab TEXT PRIMARY KEY, slug TEXT NOT NULL UNIQUE)')
         notices.initialize(db)
         db.executescript('''
@@ -209,6 +210,8 @@ def resources(path, account=None, include_logo=False, only=None):
                        'gestion': platform_admin or (account is not None and row['account_id'] == account['id'])})
     with closing(connect(path)) as db:
         for item in result:
+            brand=db.execute('SELECT color FROM branding WHERE lab=?',(item['id'],)).fetchone()
+            item['color']=brand[0] if brand else '#202126'
             item['ruta'] = db.execute('SELECT slug FROM routes WHERE lab=?',(item['id'],)).fetchone()[0]
             cfg = settings(db, item['id'])
             item['servicios'] = cfg['servicios']
@@ -293,6 +296,12 @@ def find_resource(path, lab, account=None):
     return result
 
 
+def write_color(db,lab,color):
+    if not isinstance(color,str) or not re.fullmatch(r'#[0-9a-fA-F]{6}',color):
+        raise RequestError(400,'Elige un color válido.')
+    db.execute('INSERT OR REPLACE INTO branding VALUES (?,?)',(lab,color))
+
+
 def create_space(path, payload, account):
     purpose, name, address, instructions = (clean(payload, key) for key in ('proposito', 'nombre', 'direccion', 'instrucciones'))
     if not 3 <= len(purpose) <= 60 or not 2 <= len(name) <= 70 or not 5 <= len(address) <= 140 or len(instructions) > 140:
@@ -314,6 +323,7 @@ def create_space(path, payload, account):
                             (account['id'], purpose, name, address, instructions, logo or None))
         lab = f'espacio-{result.lastrowid}'
         slug = assign_route(db,lab,name,clean(payload,'ruta'))
+        write_color(db,lab,payload.get('color','#202126'))
         return {'id':lab,'nombre':name,'ruta':slug}
 
 
@@ -694,14 +704,17 @@ def create_server(host, port, db_path, classroom=False):
             cookie='tl_oauth=; Max-Age=0; Path=/api/google; HttpOnly; SameSite=Lax'
             location='/?google=config'
             if config and request.path=='/api/google/start':
-                location,nonce=google_access.start(config,redirect)
+                slug=parse_qs(request.query).get('ruta',[''])[0]
+                if not re.fullmatch('[a-z0-9-]+',slug) or not resolve_route(db_path,slug):
+                    slug=''
+                location,nonce=google_access.start(config,redirect,slug)
                 cookie=f'tl_oauth={nonce}; Max-Age=600; Path=/api/google; HttpOnly; SameSite=Lax'
             elif config:
                 try:
                     profile=google_access.identity(config,redirect,parse_qs(request.query),self.headers.get('Cookie',''))
                     token=google_session(db_path,profile)
                     cookie=f'turnolab={token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=28800'
-                    location='/'
+                    location='/'+profile.get('route','')
                 except RequestError:
                     location='/?google=existing'
                 except Exception:
@@ -790,6 +803,17 @@ def create_server(host, port, db_path, classroom=False):
                     with closing(connect(db_path)) as db, db:
                         db.execute('DELETE FROM sessions WHERE digest = ?', (session_digest(self.token()),))
                     self.send_json(200, None, 'turnolab=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0')
+                    return
+                if path == '/api/color':
+                    owner=self.require_account()
+                    payload=self.read_json()
+                    lab=payload.get('laboratorio')
+                    site=find_resource(db_path,lab,owner)
+                    if not site['gestion'] or site.get('clinica'):
+                        raise RequestError(403,'Solo el responsable del espacio puede modificar el color.')
+                    with closing(connect(db_path)) as db, db:
+                        write_color(db,lab,payload.get('color'))
+                    self.send_json(200,{'color':payload['color']})
                     return
                 if path == '/api/registro':
                     create_account(db_path, self.read_json())

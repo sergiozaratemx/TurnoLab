@@ -377,6 +377,10 @@ function showScreen(next) {
   calendarRequest?.abort();
   window.scrollTo(0,0);
   const guest=!account;
+  applyColor(route?spaces[0]?.color:undefined);
+  if (route && spaces[0]?.logo) $('emblem').replaceChildren(logoImage(spaces[0].logo,124,''));
+  if (!guest && next==='inicio' && !route) nextVisit();
+  if(next==='configurar') syncPalette('new');
   nav.hidden=guest;
   $('access').hidden=!guest;
   document.body.classList.toggle('guest',guest);
@@ -397,7 +401,7 @@ function showScreen(next) {
     updateAuth(false);
     $('booking-list').replaceChildren();
     $('admin-list').replaceChildren();
-    $('setup-form').reset();
+    $('setup-form').reset();syncPalette('new');
     $('logo-preview').replaceChildren();
     $('logo-preview').hidden=true;
     preparedLogo='';
@@ -473,7 +477,7 @@ function updateAuth(create) {
   ui.name.required = create;
   ui.password.autocomplete = create ? 'new-password' : 'current-password';
   $('auth-title').textContent=create?'Crear cuenta':'Iniciar sesión';
-  $('auth-intro').textContent=create?'Usa tu nombre y correo. La contraseña debe tener al menos 8 caracteres.':'Entra con tu correo y contraseña.';
+  $('auth-intro').textContent=create?'Usa tu nombre y correo. La contraseña debe tener al menos 8 caracteres.':'Accede a tus citas y a tu agenda.';
   ui.name.disabled=!create;
   $('auth-submit').textContent = create ? 'Registrar cuenta' : 'Iniciar sesión';
   $('auth-mode').textContent = create ? 'Ya tengo cuenta' : 'Crear cuenta';
@@ -538,8 +542,8 @@ $('setup-form').addEventListener('submit', async event => {
   $('setup-next').disabled = true;
   try {
     const site = await request('/api/espacios', 'POST', { ruta: $('slug').value.trim(), proposito: $('purpose').value, nombre: $('space-name').value,
-      direccion: $('address').value, instrucciones: $('instructions').value, logo: preparedLogo });
-    $('setup-form').reset();
+      direccion: $('address').value, instrucciones: $('instructions').value, color:$('new-color').value, logo: preparedLogo });
+    $('setup-form').reset();syncPalette('new');
     $('slug').oninput();
     preparedLogo = '';
     $('logo-preview').hidden = true;
@@ -718,6 +722,11 @@ $('doctor-form').onsubmit=async event=>{
 };
 function displayRules() {
   const site = currentSpace();
+  if(['admin','agenda'].includes(screen))applyColor(site?.color);
+  $('identity').hidden=screen!=='admin'||!site?.gestion||Boolean(site.clinica);
+  $('identity').open=false;
+  $('edit-color').value=site?.color||'#202126';
+  syncPalette('edit');
   drawTeam(site);
   $('staff').hidden=screen!=='admin'||!site?.gestion||Boolean(site.clinica);
   $('staff').open=false;
@@ -785,6 +794,53 @@ $('slug').oninput = () => {
   $('slug').value = $('slug').value.toLowerCase().replace(/^\/+/, '');
   $('preview-url').textContent = $('slug').value ? location.origin + '/' + $('slug').value : 'Se generará a partir del nombre.';
 };
+function applyColor(hex='#202126',el=document.documentElement){
+  const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255);
+  const lum=rgb.reduce((v,c,i)=>v+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4),0);
+  el.style.setProperty('--brand',hex);
+  el.style.setProperty('--on',lum>.179?'#000':'#fff');
+  el.style.setProperty('--accent',lum>.14?'color-mix(in srgb, var(--brand) 44%, black)':hex);
+}
+function syncPalette(k){
+  const box=$('palette-'+k), color=$(k+'-color').value;
+  applyColor(color,box);
+  for (const b of box.querySelectorAll('.tones button')) b.setAttribute('aria-pressed',b.dataset.hex===color);
+}
+for(const k of ['new','edit']){
+  const input=$(k+'-color');
+  input.oninput=()=>syncPalette(k);
+  for(const [name,hex] of Object.entries({Grafito:'#202126',Azul:'#235cd2',Verde:'#007766',Violeta:'#7351bc',Rosa:'#be335c',Naranja:'#ffad56'})){
+    const b=document.createElement('button');
+    b.type='button';b.dataset.hex=hex;b.style.backgroundColor=hex;b.title=name;b.setAttribute('aria-label',name);
+    b.onclick=()=>{input.value=hex;syncPalette(k)};
+    $('palette-'+k).querySelector('.tones').append(b);
+  }
+  syncPalette(k);
+}
+$('save-color').onclick=async()=>{
+  const site=currentSpace();
+  try{
+    const {color}=await request('/api/color','POST',{laboratorio:site.id,color:$('edit-color').value});
+    for(const x of spaces) if(x.id===site.id||x.clinica===site.id)x.color=color;
+    if(site===currentSpace())applyColor(color);
+    say('Color guardado. Tu enlace ya muestra el cambio.');
+  }catch(e){say(e.message,'error')}
+};
+async function nextVisit(){
+  const b=$('next-visit'),user=account;
+  b.hidden=true;
+  if(user?.rol==='administrador')return;
+  try{
+    const items=await request('/api/reservas');
+    if(user!==account||screen!=='inicio')return;
+    const first=items.filter(x=>x.cancelable).sort((a,b)=>(a.fecha+a.hora).localeCompare(b.fecha+b.hora))[0];
+    if(!first)return;
+    b.textContent='Próxima cita  ·  '+first.laboratorio+'  ·  '+longDate.format(new Date(first.fecha+'T12:00:00'))+' a las '+first.hora+'  →';
+    b.onclick=()=>showScreen('reservas');
+    b.hidden=false;
+  }catch{ /* El historial conserva su propio aviso de error. */ }
+}
+
 ui.day.min = localDate();
 ui.day.max = localDate(365);
 ui.day.value = localDate(1);
@@ -809,7 +865,7 @@ if(googleError){
 $('google-access').onclick=async()=>{
   try{
     const status=await request('/api/google/status');
-    if(status.google) location.assign('/api/google/start');
+    if(status.google) location.assign('/api/google/start'+scopeQuery);
     else explainGoogle('Falta configurar el cliente de Google en este equipo. Puedes entrar con correo y contraseña.');
   }catch(e){explainGoogle(e.message);}
 };

@@ -115,6 +115,19 @@ class ReservationTests(unittest.TestCase):
             self.assertEqual(self.http('/api/bloqueos', {**block, 'hora': hour})[0], 200)
         self.assertEqual(self.http(f'/api/calendario?laboratorio=redes&mes={self.day[:7]}')[1][self.day], 0)
 
+    def test_clinic_brand(self):
+        fields = dict(proposito='Dentista',nombre='Dental Norte',direccion='Calle Central 23',color='#127868')
+        status, resource = self.http('/api/espacios',fields)
+        self.assertEqual(status,201)
+        link='/api/laboratorios?ruta='+resource['ruta']
+        self.assertEqual(self.http(link,cookie='')[1][0]['color'],'#127868')
+        data=dict(laboratorio=resource['id'],color='#ffeecc')
+        self.assertEqual(self.http('/api/color',dict(data,color='red;'))[0],400)
+        self.assertEqual(self.http('/api/color',data)[0],200)
+        self.assertEqual(self.http(link,cookie='')[1][0]['color'],'#ffeecc')
+        self.assertEqual(self.http('/api/color',dict(data,laboratorio='redes'))[0],403)
+        self.assertEqual(self.http('/api/laboratorios')[1][0]['color'],'#202126')
+
     def test_07_workspace_setup_and_scope(self):
         fields = {'proposito': 'Consulta dental', 'nombre': 'Clínica Norte', 'direccion': 'Avenida Central 123'}
         status, resource = self.http('/api/espacios', fields)

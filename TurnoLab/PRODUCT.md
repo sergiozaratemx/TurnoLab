@@ -8,7 +8,7 @@ web
 
 ## Users
 
-Estudiantes que reservan un espacio para prácticas y personal que administra la disponibilidad.
+Pacientes, consultorios, profesionales y estudiantes que reservan o administran horarios.
 
 ## Product Purpose
 

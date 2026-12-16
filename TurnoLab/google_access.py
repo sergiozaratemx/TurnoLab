@@ -21,7 +21,7 @@ def client():
         pass
     return None
 
-def start(config,redirect):
+def start(config,redirect,route=""):
     state=secrets.token_urlsafe(32)
     verifier=secrets.token_urlsafe(48)
     nonce=secrets.token_urlsafe(32)
@@ -30,7 +30,7 @@ def start(config,redirect):
         for key in list(pending):
             if pending[key][0]<time.monotonic():
                 del pending[key]
-        pending[state]=(time.monotonic()+600,verifier,nonce,redirect)
+        pending[state]=(time.monotonic()+600,verifier,nonce,redirect,route)
     return 'https://accounts.google.com/o/oauth2/v2/auth?'+urlencode(dict(client_id=config['client_id'],
         response_type='code',redirect_uri=redirect,scope='openid email profile',prompt='select_account',
         state=state,code_challenge=challenge,code_challenge_method='S256')),nonce
@@ -54,4 +54,5 @@ def identity(config,redirect,query,header):
         profile=json.load(response)
     if profile.get('email_verified') is not True or not profile.get('sub') or not profile.get('email'):
         raise ValueError()
+    if item[4]: profile["route"]=item[4]
     return profile
