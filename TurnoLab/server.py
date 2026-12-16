@@ -691,16 +691,15 @@ def create_server(host, port, db_path, classroom=False):
             self.log_message('%s %s %s',self.command,self.path.split('?')[0],code)
 
         def google(self, request):
-            config=google_access.client()
-            port=self.server.server_port
-            origin=f'127.0.0.1:{port}'
-            if self.headers.get('Host')!=origin:
-                self.send_json(400,{'mensaje':'Usa el enlace local 127.0.0.1 del iniciador.'})
-                return
+            host=self.headers.get('Host')
+            if host==f'127.0.0.1:{self.server.server_port}':
+                config=google_access.client()
+                redirect=f'http://{host}/api/google/callback'
+            else:
+                config,redirect=google_access.web_client(host)
             if request.path=='/api/google/status':
                 self.send_json(200,dict(google=bool(config),correo=notices.configured()))
                 return
-            redirect=f'http://{origin}/api/google/callback'
             cookie='tl_oauth=; Max-Age=0; Path=/api/google; HttpOnly; SameSite=Lax'
             location='/?google=config'
             if config and request.path=='/api/google/start':

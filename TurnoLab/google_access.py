@@ -56,3 +56,19 @@ def identity(config,redirect,query,header):
         raise ValueError()
     if item[4]: profile["route"]=item[4]
     return profile
+
+def web_client(host):
+    """Only accept a server-configured HTTPS origin and registered callback."""
+    origin=os.getenv('TURNOLAB_PUBLIC_ORIGIN','').rstrip('/')
+    if not host or origin!='https://'+host:
+        return None,None
+    callback=origin+'/api/google/callback'
+    try:
+        file=Path(os.environ['TURNOLAB_GOOGLE_WEB_JSON'])
+        config=json.loads(file.read_text('utf-8-sig'))['web']
+        if (callback in config['redirect_uris'] and config['client_id'].endswith('.apps.googleusercontent.com')
+                and config.get('client_secret')):
+            return config,callback
+    except (OSError,KeyError,TypeError,ValueError,AttributeError):
+        pass
+    return None,None

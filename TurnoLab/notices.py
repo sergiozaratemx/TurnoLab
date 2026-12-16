@@ -1,5 +1,6 @@
 """Avisos por reserva. Las fechas se expresan en la hora local de la agenda."""
 import logging
+import gmail_sender
 import os
 import smtplib
 import sqlite3
@@ -24,7 +25,8 @@ def initialize(db):
 
 
 def configured():
-    return all(os.getenv('TURNOLAB_SMTP_' + k) for k in ('HOST','USER','PASSWORD','FROM'))
+    if os.getenv('TURNOLAB_DEMO'): return False
+    return gmail_sender.store.exists() or all(os.getenv('TURNOLAB_SMTP_' + k) for k in ('HOST','USER','PASSWORD','FROM'))
 
 
 def compose(row, kind):
@@ -66,12 +68,18 @@ def enqueue(db, identifier, now=None):
 def send(row, job):
     content = compose(row, job['kind'])
     message = EmailMessage()
-    message['From'] = os.environ['TURNOLAB_SMTP_FROM']
+    try:
+        oauth=gmail_sender.credentials()
+    except Exception as exc:
+        raise ValueError('No se pudo abrir la autorización de Gmail.') from exc
+    message['From'] = oauth[0] if oauth else os.environ['TURNOLAB_SMTP_FROM']
     message['To'] = row['email']
     message['Subject'] = content['asunto']
     message['Message-ID'] = job['message_id']
     message['Date'] = formatdate(localtime=True)
     message.set_content(content['texto'])
+    if oauth:
+        return gmail_sender.deliver(message,oauth[1])
     host = os.environ['TURNOLAB_SMTP_HOST']
     port = int(os.getenv('TURNOLAB_SMTP_PORT','587'))
     context = ssl.create_default_context()

@@ -1,3 +1,26 @@
+const mobileLab=!['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+if(mobileLab){
+  document.getElementById('google-access').hidden=true;
+  const divider=document.querySelector('.divider');
+  divider.hidden=true;
+  const info=document.getElementById('google-note');
+  info.hidden=false;
+  info.textContent='En esta prueba Wi-Fi usa correo y contraseña. Google está disponible en la computadora.';
+  if(location.protocol==='https:'){
+    info.textContent='Usa correo y contraseña. Esta liga aún no está autorizada para Google.';
+    fetch('/api/google/status').then(r=>r.json()).then(data=>{
+      if(data.google){
+        document.getElementById('google-access').hidden=false;
+        divider.hidden=false;
+        info.hidden=true;
+      }
+    }).catch(()=>{});
+  }
+  const banner=document.createElement('div');
+  banner.textContent='Prueba temporal · Usa un correo ficticio y una contraseña de prueba. Los datos se borran al cerrar el servidor.';
+  banner.style.cssText='background:#fff1c4;color:#433514;padding:10px;text-align:center;font-size:14px';
+  document.body.prepend(banner);
+}
 const route = location.pathname.split('/')[1];
 const scopeQuery = route ? '?ruta=' + encodeURIComponent(route) : '';
 if (route) {
