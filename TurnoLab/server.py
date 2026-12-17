@@ -787,6 +787,7 @@ def create_server(host, port, db_path, classroom=False):
                     self.send_json(error.status, {'mensaje': str(error)})
                 return
             assets = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'), '/style.css': ('style.css', 'text/css')}
+            assets['/favicon.svg'] = ('favicon.svg', 'image/svg+xml')
             if re.fullmatch('/[a-z0-9-]+/?',request.path) and resolve_route(db_path,request.path.strip('/')):
                 assets[request.path] = assets['/']
             if request.path in assets:

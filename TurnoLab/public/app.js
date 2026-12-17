@@ -22,9 +22,9 @@ if(mobileLab){
     }).catch(()=>{});
   }
   const banner=document.createElement('div');
-  banner.textContent='Prueba temporal · Usa un correo ficticio y una contraseña de prueba. Los datos se borran al cerrar el servidor.';
+  banner.textContent='Usa datos de prueba. Evita incluir información médica.';
   banner.style.cssText='background:#fff1c4;color:#433514;padding:10px;text-align:center;font-size:14px';
-  document.body.prepend(banner);
+  document.querySelector('.auth-box').append(banner);
 }
 const route = location.pathname.split('/')[1];
 const scopeQuery = route ? '?ruta=' + encodeURIComponent(route) : '';
@@ -287,6 +287,12 @@ async function refresh(focusDay = '') {
     if (controller.signal.aborted) return;
     ui.slots.replaceChildren(...result.map(renderSlot));
     ui.hours.disabled = false;
+    if (pending && screen==='agenda') {
+      const input = [...ui.slots.querySelectorAll('input')].find(el=>el.value===pending.time && !el.disabled);
+      if (input && pending.id===ui.lab.value && pending.day===ui.day.value && pending.service===$('service').value) input.click();
+      else say('Ese horario cambió. Elige otro para continuar.','error');
+      pending=null;
+    }
     const count = result.filter(slot => slot.disponible).length;
     ui.count.textContent = count === 1 ? '1 turno libre' : `${count} turnos libres`;
     $('agenda-status').textContent = screen==='admin' && currentSpace()?.equipo
@@ -400,6 +406,85 @@ function renderDirectory() {
 $('query').oninput=renderDirectory;
 $('nav-inicio').onclick=()=>showScreen('inicio');
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go));
+let offset=1, pending=null, previewRequest;
+function welcome() {
+  pending=null;
+  $('access').hidden=true;
+  $('welcome').hidden=$('enter').hidden=false;
+  $('place').replaceChildren(...spaces.filter(x=>!x.clinica).map(x=>new Option(x.nombre,x.id)));
+  $('place').value=ui.lab.value;
+  if (route && spaces[0]) {
+    const site=spaces[0];
+    $('welcome-title').textContent=site.nombre;
+    $('welcome-text').textContent=[site.proposito,site.direccion].filter(Boolean).join(' · ') || 'Elige tu fecha y consulta los horarios disponibles.';
+    if(site.logo) $('welcome-label').replaceChildren(logoImage(site.logo,62,site.nombre));
+  }
+  showServices();
+}
+function openAccess(create=false) {
+  $('welcome').hidden=$('enter').hidden=true;
+  $('access').hidden=false;
+  updateAuth(create);
+  $('pending-time').hidden=!pending;
+  if(pending) $('pending-time').textContent=[$('place').selectedOptions[0].textContent,longDate.format(new Date(pending.day+'T12:00:00')),pending.time].join(' · ');
+  window.scrollTo(0,0);
+  (create?ui.name:$('back-home')).focus({preventScroll:true});
+}
+$('back-home').onclick=()=>{say();welcome();$('enter').focus();};
+$('enter').onclick=()=>openAccess();
+$('join').onclick=()=>openAccess(true);
+$('explore').onclick=()=>{$('place').focus({preventScroll:true});$('preview').scrollIntoView({block:'center'});};
+function showServices(){
+  const site=spaces.find(s=>s.id===$('place').value);
+  $('treatment').replaceChildren(...(site?.servicios||[]).map(s=>new Option(s.nombre+' · '+s.minutos+' min · '+money(s.centavos),s.nombre)));
+  drawDays();
+}
+function drawDays(){
+  const start=Math.min(361,Math.max(0,offset-1));
+  const date=new Date(localDate(offset)+'T12:00:00');
+  $('period').textContent=monthDate.format(date);
+  $('earlier').disabled=start===0;
+  $('later').disabled=start===361;
+  $('dates').replaceChildren();
+  for(let i=start;i<start+5;i++){
+    const d=new Date(localDate(i)+'T12:00:00'),button=document.createElement('button');
+    button.textContent=d.toLocaleDateString('es-MX',{weekday:'short'}).replace('.','');
+    button.setAttribute('aria-label',longDate.format(d));
+    button.setAttribute('aria-pressed',String(i===offset));
+    const number=document.createElement('strong');
+    number.textContent=d.getDate();
+    button.append(number);
+    button.onclick=()=>{offset=i;drawDays();$('dates').querySelector('[aria-pressed=true]').focus({preventScroll:true});};
+    $('dates').append(button);
+  }
+  previewTimes();
+}
+$('place').onchange=showServices;
+$('treatment').onchange=previewTimes;
+$('earlier').onclick=()=>{offset=Math.max(0,offset-5);drawDays();};
+$('later').onclick=()=>{offset=Math.min(365,offset+5);drawDays();};
+async function previewTimes(){
+  previewRequest?.abort();
+  const controller=previewRequest=new AbortController();
+  const id=$('place').value,day=localDate(offset),service=$('treatment').value;
+  const list=$('time-options'),status=$('open-times');
+  list.replaceChildren();
+  status.textContent='Consultando disponibilidad…';
+  if(!id||!service){status.textContent='Sin servicios disponibles.';return;}
+  try {
+    const query=new URLSearchParams({laboratorio:id,fecha:day,servicio:service});
+    const hours=await request('/api/horarios?'+query,'GET',undefined,controller.signal);
+    if(controller.signal.aborted)return;
+    const free=hours.filter(h=>h.disponible);
+    status.textContent=free.length?'Horarios disponibles':'Sin horarios libres. Prueba otro día.';
+    for(const {hora:time} of free){
+      const b=document.createElement('button');
+      b.textContent=time;
+      b.onclick=()=>{pending={id,day,service,time};openAccess();};
+      list.append(b);
+    }
+  }catch(e){if(!controller.signal.aborted)status.textContent=e.message;}
+}
 function showScreen(next) {
   scheduleRequest?.abort();
   calendarRequest?.abort();
@@ -410,7 +495,7 @@ function showScreen(next) {
   if (!guest && next==='inicio' && !route) nextVisit();
   if(next==='configurar') syncPalette('new');
   nav.hidden=guest;
-  $('access').hidden=!guest;
+  $('welcome').hidden=$('enter').hidden=$('access').hidden=true;
   document.body.classList.toggle('guest',guest);
   $('workspace').hidden=guest;
   ui.logout.hidden=guest;
@@ -436,6 +521,7 @@ function showScreen(next) {
     picked='';
     ui.day.value=localDate(1);
     displayMonth=ui.day.value.slice(0,7);
+    welcome();
     return;
   }
   if (!route && next==='buscar') request('/api/laboratorios').then(data=>{if(screen==='buscar'){spaces=data;renderDirectory();}}).catch(e=>say(e.message,'error'));
@@ -598,11 +684,17 @@ ui.auth.addEventListener('submit', async event => {
     const payload = { nombre: ui.name.value, correo: ui.email.value, password: ui.password.value };
     if (createMode) await request('/api/registro', 'POST', payload);
     account = await request('/api/login', 'POST', payload);
-    await loadSpaces();
+    await loadSpaces(pending?.id);
     ui.auth.reset();
     updateAuth(false);
     say(`Sesión iniciada. ${account.nombre}.`, 'success');
-    showScreen('inicio');
+    if(pending && account.rol!=='administrador'){
+      ui.day.value=pending.day;
+      displayMonth=pending.day.slice(0,7);
+      $('service').value=pending.service;
+      picked=pending.id;
+      showScreen('agenda');
+    }else {pending=null;showScreen('inicio');}
   } catch (error) {
     say(error.message, 'error');
   } finally {
@@ -886,6 +978,7 @@ function explainGoogle(message){
 }
 const googleError=new URLSearchParams(location.search).get('google');
 if(googleError){
+  if(!account)openAccess();
   explainGoogle(googleError==='existing'?'Ya registraste este correo. Entra con tu contraseña para proteger tu cuenta.':
     googleError==='config'?'Falta configurar Google en este equipo.':'No se completó el acceso con Google. Vuelve a intentarlo.');
   history.replaceState(null,'',location.pathname);

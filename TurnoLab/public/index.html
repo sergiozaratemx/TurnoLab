@@ -3,19 +3,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TurnoLab · Agenda de turnos</title>
+<link rel='icon' type='image/svg+xml' href='/favicon.svg'>
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.js"></script>
-<body>
+<body class="guest">
   <a class="skip" href="#workspace">Ir al contenido</a>
   <header class="top">
     <div class="top-inner">
-      <a class="brand" href="/"> <svg viewBox="0 0 40 40" width="36" height="36" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><g stroke="var(--on)" stroke-width="2.3" stroke-linecap="round"><path d="M17 30H12Q8 30 8 26V14Q8 10 12 10H26Q30 10 30 14V16M8 17H22M14 7V12M24 7V12"/><circle cx="27" cy="26" r="7.5"/><path d="M27 22V26L30 28"/></g></svg> TurnoLab</a>
+      <a class="brand" href="/"> <img src='/favicon.svg' width='40' height='40' alt=''> TurnoLab</a>
       <nav hidden aria-label="Navegación principal"><button id="nav-inicio">Inicio</button>
         <button id="nav-agenda">Reservar</button>
         <button id="nav-reservas" hidden>Mis reservas</button>
         <button id="nav-configurar" hidden>Crear espacio</button>
         <button id="nav-admin" hidden>Administración</button>
       </nav>
+      <button id="enter" hidden>Iniciar sesión <span aria-hidden="true">↗</span></button>
       <button id="logout" class="session" hidden>Cerrar sesión</button>
     </div>
   </header>
@@ -24,13 +26,31 @@
     <div hidden class="page-title" id="workspace"><h1 id="title">TurnoLab</h1>
       <p id="subtitle">Elige un espacio y consulta sus horarios.</p></div>
     <div class="notice" id="feedback" role="status" aria-live="polite"></div>
-    <section id="access">
+    <section id="welcome" hidden>
+      <div class="welcome-copy">
+        <div id="welcome-label"><i></i> Reservas en línea</div>
+        <h1 id="welcome-title">Tu próxima cita,<br><em>a tu ritmo.</em></h1>
+        <p id="welcome-text">Consulta horarios, elige el que mejor te quede y guarda tu comprobante en PDF.</p>
+        <div class="welcome-actions"><button id="explore">Ver horarios <span aria-hidden="true">↓</span></button><button id="join">Crear cuenta</button></div>
+      </div>
+      <div id="preview">
+        <label for="place">Espacio</label>
+        <select id="place"></select>
+        <div class="pick-month"><strong id="period"></strong><button id="earlier" aria-label="Días anteriores">‹</button><button id="later" aria-label="Días siguientes">›</button></div>
+        <div id="dates"></div>
+        <label for="treatment">Servicio</label><select id="treatment"></select>
+        <div id="open-times" role="status"></div>
+        <div id="time-options"></div>
+        <p>Selecciona una hora para continuar.</p>
+      </div>
+    </section>
+    <section id="access" hidden>
       <div class="pitch">
         <div id="emblem" aria-hidden="true"><div class="page-art"><b></b><b></b><span></span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="white" stroke="currentColor" stroke-width="8"/><path d="M50 23V50L68 61" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
         <h1 id="greeting">Tu tiempo,<br>tu agenda.</h1>
         <p id="lead">Reserva una cita o crea la agenda de tu negocio con una sola cuenta.</p>
       </div>
-      <div class="auth-box"><h2 id="auth-title">Iniciar sesión</h2><form id="auth">
+      <div class="auth-box"><button id="back-home">← Volver a la portada</button><h2 id="auth-title">Iniciar sesión</h2><p id="pending-time" hidden></p><form id="auth">
             <p id="auth-intro" class="muted">Entra para reservar o gestionar tu agenda.</p>
             <button class="outline" type="button" id="google-access"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.76h3.57c2.09-1.92 3.27-4.75 3.27-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.76c-.99.66-2.25 1.05-3.71 1.05-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88z"/><path fill="#EA4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.64l3.15-3.15A10.54 10.54 0 0 0 12 1a11 11 0 0 0-9.82 6.06L5.84 9.9C6.71 7.3 9.14 5.37 12 5.37z"/></svg>Continuar con Google</button>
             <small id="google-note" role="status" hidden></small><div class="divider">o con tu correo</div><label id="name-label" hidden>Nombre completo <input id="name" autocomplete="name" minlength="3" maxlength="80"></label>
