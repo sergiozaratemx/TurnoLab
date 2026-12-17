@@ -35,6 +35,7 @@ if (route) {
 
 }
 const $ = id => document.getElementById(id);
+$('copyright-year').textContent=new Date().getFullYear();
 const ui = Object.fromEntries(['lab', 'day', 'hours', 'slots', 'count', 'selection', 'receipt', 'auth', 'name', 'email',
   'password', 'logout', 'action', 'submit', 'agenda', 'reservas', 'title', 'subtitle', 'feedback'].map(id => [id, $(id)]));
 const names = { ocupado: 'Bloqueado', disponible: 'Disponible', reservado: 'Reservado', bloqueado: 'Bloqueado', vencido: 'Finalizado' };

@@ -330,7 +330,7 @@ body.guest {background:var(--paper);color:var(--ink);min-height:100vh}
 #clock-art {width:100%;height:auto;display:block}
 #welcome-label img {object-fit:contain;background:#fff;border-radius:10px;padding:4px;margin-bottom:16px}
 #welcome h1 {font-size:clamp(3rem,5.75vw,5rem);line-height:1.015;font-weight:550;letter-spacing:-.04em;overflow-wrap:anywhere}
-#welcome em {font-style:normal;color:var(--mint);background:linear-gradient(100deg,var(--mint),var(--aqua) 46%,var(--blue));background-clip:text;-webkit-text-fill-color:transparent}
+#welcome em {font-style:normal;color:var(--mint)}
 #welcome-text,#availability p,#professionals p,#help p {font-size:clamp(1.02rem,1.45vw,1.24rem);line-height:1.52;color:var(--muted);max-width:530px;margin:24px 0}
 .welcome-actions {display:flex;gap:14px;margin-top:30px}
 #welcome .welcome-actions button,#welcome #new-practice {padding:0 28px;min-height:55px;border:1px solid var(--line);border-radius:10px;font-size:1rem}
@@ -349,9 +349,32 @@ body.guest {background:var(--paper);color:var(--ink);min-height:100vh}
 #professionals p {max-width:700px}
 #help h2 {margin-bottom:26px}
 #help details {border-top:1px solid var(--line);padding:0;background:transparent;color:inherit}
-#help summary {padding:21px 0;font-size:1.15rem;cursor:pointer}
-#help p {margin:0 0 24px;max-width:760px}
-#welcome footer {display:flex;justify-content:space-between;padding:32px 0;color:var(--muted)}
+#help summary {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:23px 0;font-size:1.15rem;cursor:pointer;list-style:none}
+#help summary::-webkit-details-marker {display:none}
+#help summary:focus-visible {outline-offset:-4px;border-radius:8px;padding-inline:12px}
+#help summary::marker {content:""}
+#help summary::after {content:"";flex:none;width:20px;height:20px;background:currentColor;clip-path:polygon(0 45%,45% 45%,45% 0,55% 0,55% 45%,100% 45%,100% 55%,55% 55%,55% 100%,45% 100%,45% 55%,0 55%)}
+#help details[open] summary::after {clip-path:inset(45% 0)}
+#help summary:hover,#help details[open] summary {color:var(--mint)}
+#help p {margin:8px 0 24px;max-width:760px}
+#welcome #help {padding-bottom:0;border-bottom-style:solid}
+#welcome footer {color:var(--muted);font-size:.96rem}
+.footer-main,.footer-base,.footer-links,.footer-base a {display:flex;align-items:center}
+.footer-main,.footer-base {justify-content:space-between;gap:20px}
+.footer-main {padding:42px 0 32px}
+#welcome footer .brand {color:var(--ink);font-weight:700;font-size:1.35rem}
+.footer-links {gap:clamp(18px,3vw,42px)}
+.footer-base {padding:16px 0 24px;border-top:1px solid var(--line)}
+.footer-base small {font-size:.875rem}
+.footer-base a {gap:8px;font-weight:600}
+.footer-links a,.footer-base a {padding:12px 0}
+@media(max-width:760px){
+  .footer-main,.footer-links,.footer-base {flex-direction:column;align-items:flex-start;gap:0}
+  .footer-main {padding:30px 0 18px;gap:14px}
+  .footer-base {gap:6px;padding-top:22px}
+  .footer-base small {line-height:1.55}
+  #help summary {font-size:1.05rem;line-height:1.45;padding:19px 0}
+}
 .clinic #professionals,.clinic .front-links,.clinic a[href="#professionals"] {display:none}
 .clinic .front {border-bottom:1px dashed var(--line)}
 .guest :focus-visible {outline:3px solid var(--aqua);outline-offset:3px}

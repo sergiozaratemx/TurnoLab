@@ -17,7 +17,7 @@
 <script type="module" src="/app.js"></script>
 <body class="guest">
   <a class="skip" href="#workspace">Ir al contenido</a>
-  <header class="top">
+  <header class="top" id="page-top">
     <div class="top-inner">
       <a class="brand" href="/"> <img src='/favicon.svg' width='40' height='40' alt=''> TurnoLab</a>
       <nav hidden aria-label="Navegación principal"><button id="nav-inicio">Inicio</button>
@@ -81,7 +81,20 @@
         <details><summary>¿Cómo obtengo mi comprobante?</summary><p>Después de confirmar verás tu folio y la opción de descargar un PDF. También puedes recuperarlo en Mis reservas.</p></details>
         <details><summary>¿Puedo cancelar una cita?</summary><p>Entra en Mis reservas, busca tu próxima cita y selecciona Cancelar. El horario volverá a estar disponible.</p></details>
       </section>
-      <footer>TurnoLab <a href="#welcome">Volver arriba ↑</a></footer>
+      <footer aria-label="Pie de página">
+        <div class="footer-main">
+          <a class="brand" href="#page-top"><img src="/favicon.svg" width="34" height="34" alt="">TurnoLab</a>
+          <div class="footer-links">
+            <a href="#availability">Reservar cita</a>
+            <a href="#professionals">Para profesionales</a>
+            <a href="#help">Preguntas frecuentes</a>
+          </div>
+        </div>
+        <div class="footer-base">
+          <small>© <span id="copyright-year">2026</span> TurnoLab. Todos los derechos reservados.</small>
+          <a href="#page-top">Volver arriba <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
+        </div>
+      </footer>
     </section>
     <section id="access" hidden>
       <div class="pitch">
