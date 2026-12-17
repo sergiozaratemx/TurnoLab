@@ -16,6 +16,16 @@ Abre http://127.0.0.1:18091 en la misma computadora. Elige **Crear cuenta** y si
 - **Diagnóstico** — `docker compose logs --tail 30 web`. Mantén libre el puerto 18091.
 - **Datos** — SQLite guarda /data/turnolab.sqlite3 en el volumen turnolab_datos. Evita `docker compose down -v` porque elimina ese volumen. La base portátil, los perfiles de Google y el correo de Windows se mantienen separados. Docker muestra los avisos en vista previa. Para Google y Gmail usa los iniciadores específicos de Windows.
 
+## Publicar la misma agenda de Docker
+
+Con Docker Desktop abierto, ejecuta **Publicar Docker con Cloudflare.cmd** en la raíz. El conector de Windows dirige Cloudflare Tunnel a http://127.0.0.1:18091 y comprueba la página y el catálogo de espacios antes de mostrar la liga HTTPS. Solo se necesita un servidor y un volumen. Las cuentas y reservas creadas desde el teléfono también quedan en turnolab_datos.
+
+Mantén la consola y Docker abiertos. Comparte la liga con cuidado y usa datos ficticios. Pulsa Ctrl+C para detener el túnel. La dirección cambia al volver a publicarlo. Si hay errores de conexión al puerto 7844, prueba otra red. Google y Gmail de Windows siguen separados. El iniciador Probar en celular.cmd es solo para la demostración aislada.
+
+### Misma agenda por Wi-Fi
+
+Con TurnoLab ya abierto en Docker, ejecuta **Docker en WiFi.cmd** en la raíz. El teléfono y la computadora deben usar la misma red privada de confianza y el mismo segmento /24. Abre la dirección que indica la consola. Este acceso HTTP en el puerto 18092 solo es para datos ficticios. Las operaciones se guardan en la base de Docker. Para retirar el acceso cierra esa consola. Si cambia la IP de la computadora, ejecuta otra vez el iniciador.
+
 ## Inicio rápido sin Docker
 En Windows x64 descarga el ZIP del repositorio, extrae todo y abre **TurnoLab → Abrir TurnoLab.cmd**. Deja abierta la consola. Incluye Python portátil. En otros sistemas usa Python 3.12 desde la carpeta TurnoLab con `python3 server.py --aula --abrir`.
 
