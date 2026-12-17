@@ -285,28 +285,6 @@ body.guest{background:radial-gradient(ellipse at 18% 28%,white 15%,transparent 7
 @media(prefers-reduced-motion:no-preference){button{transition:transform .16s,box-shadow .16s,background-color .18s}button:active{transform:scale(.98)}.page-art{animation:arrive .42s ease-out}@keyframes arrive{from{transform:translateY(9px) rotate(-4deg);opacity:.4}}}
 @media(max-width:820px){.pitch h1{font-size:2rem}.pitch h1 br{display:none}.pitch h1{letter-spacing:-.035em}.guest:not(.clinic) .pitch{display:none}.clinic #emblem:has(.page-art){display:none}.clinic #emblem,.clinic #emblem img{height:68px;width:68px;margin:0 0 12px}.guest .top-inner{justify-content:center}.guest main{padding-top:.2rem}#access{margin-top:.6rem}.auth-box{border-radius:22px}.top-inner{flex-wrap:wrap}nav{max-width:100%}}
 
-/* Portada pública */
-body.guest {background:radial-gradient(ellipse at 86% 30%,#d4f4eb 0,transparent 50%),linear-gradient(135deg,#fff 22%,#f3f8f6);color:#102e2a}
-.guest .top {background:#ffffffdf;border-bottom:1px solid #12382c16}
-.guest .top-inner,.guest main {width:min(1140px,90%)}
-.guest .top-inner {justify-content:space-between;min-height:80px;padding:0}
-.guest .brand {font-size:1.55rem;color:#063f36;letter-spacing:-.05em}
-body:not(.guest) .brand img {background:white;padding:4px;border-radius:11px}
-#enter,#back-home,#welcome button {background:none;border:none;font-weight:600;color:inherit}
-#enter {border:1px solid #bad3cd;border-radius:100px;padding:11px 19px;font-size:.95rem}
-#enter span,#explore span {margin-left:8px}
-#back-home {color:#05604f;padding:0 0 18px}
-#pending-time {padding:12px;background:#ebf8f5;border-radius:12px;margin:12px 0}
-#welcome {--hero:#006653;--fg:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,45%);gap:6%;align-items:center;min-height:calc(100svh - 105px);padding:52px 0}
-.clinic #welcome {--hero:var(--brand);--fg:var(--on)}
-#welcome-label {display:flex;align-items:center;gap:10px;color:#06624e;font-size:.95rem;font-weight:650}
-#welcome-label i {width:9px;height:9px;border-radius:50%;background:#039b74;box-shadow:0 0 0 5px #d9f5eb;margin-left:5px}
-#welcome h1 {font-size:clamp(3rem,5.65vw,4.95rem);letter-spacing:-.065em;line-height:1.04;margin:22px 0;overflow-wrap:anywhere}
-#welcome em {color:var(--hero);font:italic 1.08em/1 Georgia,serif;letter-spacing:-.055em}
-#welcome-text {font-size:1.18rem;line-height:1.6;color:#45605b;max-width:410px;overflow-wrap:anywhere}
-.welcome-actions {display:flex;gap:12px;margin-top:32px}
-#welcome .welcome-actions button {padding:15px 23px;border-radius:32px;border:1px solid #b5ccc5}
-#welcome #explore,#welcome #dates [aria-pressed=true] {background:var(--hero);color:var(--fg);border-color:transparent}
 #preview {background:white;border:1px solid #dceae5;border-radius:30px;padding:clamp(20px,2.6vw,36px);box-shadow:0 24px 70px #004c3920,0 4px 12px #004c3905;min-width:0}
 #preview label,#open-times {font-weight:620;font-size:.91rem;color:#294843;display:block;margin-bottom:8px}
 #preview select {width:100%;max-width:100%;color:#143f36;font-size:1rem;background:#f6f9f8;border:1px solid #dbe6e3;border-radius:13px;padding:10px;min-height:46px;text-overflow:ellipsis}
@@ -322,19 +300,94 @@ body:not(.guest) .brand img {background:white;padding:4px;border-radius:11px}
 #open-times {margin-top:18px}
 #time-options {grid-template-columns:repeat(4,1fr);max-height:148px;overflow:auto}
 #welcome #time-options button {min-height:44px;border-radius:12px;background:#e7f6f1;color:#005b4a;font-size:1rem}
-#welcome button:hover:not(:disabled),#enter:hover {box-shadow:inset 0 0 0 2px #169f82}
-#preview p {margin-top:16px;font-size:.86rem;color:#526863;text-align:center}
-#time-options:empty+p {display:none}
-.guest :focus-visible {outline:3px solid #128174;outline-offset:2px}
-@media(max-width:820px){
- .guest .top-inner {min-height:68px}.guest .brand {font-size:1.25rem;gap:6px}.guest .brand img {width:32px;height:32px}
- #enter {padding:10px 14px;font-size:.85rem}
- #welcome {grid-template-columns:100%;gap:32px;max-width:500px;margin:auto;min-height:0;padding:32px 0}
- #welcome h1 {font-size:clamp(2.5rem,10.7vw,3.6rem);margin:15px 0}
- #welcome-text {font-size:1.02rem}
- .welcome-actions {margin-top:21px;gap:8px}
- #welcome .welcome-actions button {padding:13px 16px;font-size:.92rem}
- #preview {border-radius:22px;padding:17px}
+/* Portada pública */
+#public-links,#menu-toggle {display:none}
+body.guest {background:#141414;color:#f6efeb;min-height:100vh}
+.guest .top {position:relative;background:#141414;border-bottom:1px dashed #393534;color:#fcf5ef}
+.guest .top-inner,.guest main {width:min(1216px,91%);margin:auto}
+.guest .top-inner {justify-content:space-between;min-height:76px;flex-wrap:nowrap;padding:0}
+.guest .brand {color:#fff6ef;font-size:1.46rem;gap:9px;letter-spacing:-.04em}
+.brand img {background:white;padding:4px;border-radius:10px}
+.guest .brand img {background:none;padding:0;}
+.guest:has(#welcome:not([hidden])) #public-links {display:flex;gap:30px;margin-right:auto;margin-left:3vw}
+#public-links a,#welcome a {color:inherit;text-decoration:none}
+#public-links a {font-size:.94rem;font-weight:500;padding:12px 0}
+#public-links a:hover,#welcome a:hover strong,#welcome footer a:hover {color:#ff884f}
+#enter,#menu-toggle,#back-home,#welcome button {background:none;border:none;font-weight:600;color:inherit}
+#enter {margin-left:auto;border:1px solid #494644;border-radius:30px;padding:10px 20px;min-height:44px;white-space:nowrap;font-size:.94rem}
+#enter:hover,#welcome #join:hover {background:#292726}
+#back-home {color:#09614d;padding:0 0 18px}
+#pending-time {padding:12px;background:#edf6f4;border-radius:12px;margin:12px 0}
+#access {color:#191919}
+#access .pitch h1 {color:#faf2ef}
+#access .pitch p {color:#d0c9c6}
+#access #emblem {color:#ff6b2b}
+#access .auth-box {border-radius:18px}
+.guest main {padding:0}
+#welcome {--hero:#ff6929;--fg:#18130f;color:#f7efeb;font-family:Arial,'Segoe UI',sans-serif}
+.clinic #welcome {--hero:var(--brand);--fg:var(--on)}
+.front {display:grid;grid-template-columns:55% 45%;align-items:center;min-height:clamp(490px,43vw,665px);padding:28px 0}
+#clock-art {width:100%;height:auto;display:block}
+#welcome-label img {object-fit:contain;background:#fff;border-radius:10px;padding:4px;margin-bottom:16px}
+#welcome h1 {font-size:clamp(3rem,5.75vw,5rem);line-height:1.015;font-weight:550;letter-spacing:-.04em;overflow-wrap:anywhere}
+#welcome em {font-style:normal;color:#ff8b34;background:linear-gradient(100deg,#ffb018,#ff6a1b 46%,#ff407a);background-clip:text;-webkit-text-fill-color:transparent}
+#welcome-text,#availability p,#professionals p,#help p {font-size:clamp(1.02rem,1.45vw,1.24rem);line-height:1.52;color:#bdb6b3;max-width:530px;margin:24px 0}
+.welcome-actions {display:flex;gap:14px;margin-top:30px}
+#welcome .welcome-actions button,#welcome #new-practice {padding:0 28px;min-height:55px;border:1px solid #494644;border-radius:10px;font-size:1rem}
+#welcome #explore,#welcome #dates [aria-pressed=true],#welcome #new-practice {background:var(--hero);color:var(--fg);border-color:transparent}
+#welcome #explore:hover,#welcome #new-practice:hover {filter:brightness(1.13)}
+.front-links {display:grid;grid-template-columns:1fr 1fr;border-block:1px dashed #46403c}
+.front-links a {display:flex;gap:22px;align-items:center;padding:38px 22px 38px 0}
+.front-links a+a {border-left:1px dashed #46403c;padding-left:40px}
+.front-links svg {width:52px;flex:none;stroke:#ff7134;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.front-links span {color:#bdb6b3;line-height:1.4}
+.front-links strong {display:block;color:#fff7f2;font-size:1.23rem;margin-bottom:6px}
+.front-links strong::after {content:' ↗';font-weight:400;color:#ff783a}
+#availability {display:grid;grid-template-columns:1fr minmax(370px,46%);gap:7%;align-items:center}
+#availability,#professionals,#help {padding:clamp(60px,7vw,110px) 0;border-bottom:1px dashed #46403c}
+#welcome h2 {font-size:clamp(2rem,3.9vw,3.6rem);letter-spacing:-.038em;line-height:1.07;font-weight:530}
+#professionals p {max-width:700px}
+#help h2 {margin-bottom:26px}
+#help details {border-top:1px solid #393633;padding:0;background:transparent;color:inherit}
+#help summary {padding:21px 0;font-size:1.15rem;cursor:pointer}
+#help p {margin:0 0 24px;max-width:760px}
+#welcome footer {display:flex;justify-content:space-between;padding:32px 0;color:#d7ceca}
+.clinic #professionals,.clinic .front-links,.clinic a[href="#professionals"] {display:none}
+.clinic .front {border-bottom:1px dashed #46403c}
+.guest :focus-visible {outline:3px solid #ff9c63;outline-offset:3px}
+#preview {color:#211f1d}
+#welcome #preview p {font-size:.9rem;margin:16px 0 0}
+#welcome #preview #time-options button {background:#f4f1ee;color:#221e1b}
+#welcome #preview button:hover:not(:disabled) {box-shadow:inset 0 0 0 2px var(--hero)}
+#welcome .pick-month button {width:44px;height:44px}
+@media(prefers-reduced-motion:no-preference){
+ #clock-art {animation:revealClock .9s cubic-bezier(.2,.8,.2,1)}
+ @keyframes revealClock {from{transform:rotate(-14deg) scale(.9);filter:blur(4px);opacity:.45}}
+}
+@media(max-width:900px){
+ .guest .top-inner {min-height:62px;gap:13px}
+ .guest .brand {font-size:1.24rem}.guest .brand img {width:32px;height:32px}
+ .guest:has(#welcome:not([hidden])) #public-links {display:none}
+ .guest:has(#welcome:not([hidden])) #public-links.expanded {display:flex;flex-direction:column;gap:0;position:absolute;top:100%;left:0;right:0;margin:0;background:#1d1c1b;padding:18px 5%;border-block:1px solid #3f3834}
+ .guest:has(#welcome:not([hidden])) #menu-toggle {display:grid;place-items:center;min-height:44px;min-width:44px;padding:0}
+ #enter {padding:8px 13px;font-size:.88rem}
+ .front-links a,.front-links a+a {padding:24px 15px;gap:14px}
+ .front-links svg {width:36px}
+}
+@media(max-width:760px){
+ .guest .top-inner,.guest main {width:calc(100% - 34px)}
+ .guest .top-inner {gap:5px}
+ .front {display:block;padding:clamp(52px,10vw,85px) 0 50px;min-height:0}
+ #clock-art {display:none}
+ #welcome h1 {font-size:clamp(2.45rem,9vw,3.3rem);line-height:1.025}
+ #welcome-text {margin:24px 0;max-width:600px}
+ .welcome-actions {flex-direction:column;gap:12px;margin:0}
+ #welcome .welcome-actions button {width:100%;min-height:58px}
+ .front-links,#availability {grid-template-columns:100%;gap:12px}
+ .front-links {gap:0}
+ .front-links a,.front-links a+a {padding:24px 0;border:none}
+ .front-links a+a {border-top:1px dashed #46403c}
+ #welcome #preview {border-radius:16px;padding:16px}
  #time-options,#dates {gap:5px}
- #welcome #time-options button {font-size:.9rem;padding:0}
+ #welcome #time-options button {font-size:.91rem;padding:0}
 }

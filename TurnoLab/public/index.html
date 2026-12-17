@@ -17,7 +17,9 @@
         <button id="nav-configurar" hidden>Crear espacio</button>
         <button id="nav-admin" hidden>Administración</button>
       </nav>
-      <button id="enter" hidden>Iniciar sesión <span aria-hidden="true">↗</span></button>
+      <div id="public-links"><a href="#availability">Reservar cita</a><a href="#professionals">Para profesionales</a><a href="#help">Ayuda</a></div>
+      <button id="enter" hidden>Iniciar sesión</button>
+      <button id="menu-toggle" aria-label="Menú" aria-controls="public-links" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path d="M2 7h20M2 16h20"/></svg></button>
       <button id="logout" class="session" hidden>Cerrar sesión</button>
     </div>
   </header>
@@ -27,12 +29,21 @@
       <p id="subtitle">Elige un espacio y consulta sus horarios.</p></div>
     <div class="notice" id="feedback" role="status" aria-live="polite"></div>
     <section id="welcome" hidden>
-      <div class="welcome-copy">
-        <div id="welcome-label"><i></i> Reservas en línea</div>
-        <h1 id="welcome-title">Tu próxima cita,<br><em>a tu ritmo.</em></h1>
-        <p id="welcome-text">Consulta horarios, elige el que mejor te quede y guarda tu comprobante en PDF.</p>
-        <div class="welcome-actions"><button id="explore">Ver horarios <span aria-hidden="true">↓</span></button><button id="join">Crear cuenta</button></div>
+      <div class="front">
+        <div class="welcome-copy">
+          <div id="welcome-label"></div>
+          <h1 id="welcome-title">Reserva tu cita<br><em>cuando quieras</em></h1>
+          <p id="welcome-text">Consulta los horarios de tu clínica, elige quién te atiende y confirma tu cita desde cualquier dispositivo.</p>
+          <div class="welcome-actions"><button id="explore">Buscar horarios</button><button id="join">Crear cuenta</button></div>
+        </div>
+        <canvas id="clock-art" width="1120" height="1000" aria-hidden="true"></canvas>
       </div>
+      <div class="front-links">
+        <a href="#availability"><svg viewBox="0 0 48 48"><rect x="5" y="9" width="38" height="34" rx="5"/><path d="M5 19H43M15 4V14M33 4V14M16 30L22 35L32 25"/></svg><span><strong>Para pacientes</strong>Consulta la disponibilidad antes de registrarte.</span></a>
+        <a href="#professionals"><svg viewBox="0 0 48 48"><path d="M6 43V10Q6 5 11 5H37Q42 5 42 10V43M2 43H46M18 43V31H30V43M24 11V25M17 18H31"/></svg><span><strong>Para profesionales</strong>Publica tu agenda y compártela con tus pacientes.</span></a>
+      </div>
+      <div id="availability">
+      <div><h2>Encuentra un horario</h2><p>Elige el espacio, el día y el servicio. Al seleccionar una hora podrás entrar a tu cuenta para confirmar la cita.</p></div>
       <div id="preview">
         <label for="place">Espacio</label>
         <select id="place"></select>
@@ -43,6 +54,14 @@
         <div id="time-options"></div>
         <p>Selecciona una hora para continuar.</p>
       </div>
+      </div>
+      <section id="professionals"><h2>Tu consultorio, tu agenda</h2><p>Define la duración de cada consulta, registra a tus profesionales y reserva tiempo para tus descansos. Comparte un enlace con el nombre, los colores y el logo de tu consultorio.</p><button id="new-practice">Crear mi espacio →</button></section>
+      <section id="help"><h2>Preguntas frecuentes</h2>
+        <details><summary>¿Necesito una cuenta para ver los horarios?</summary><p>Puedes consultarlos sin cuenta. Para reservar, elige una hora y entra con tu correo o crea una cuenta.</p></details>
+        <details><summary>¿Cómo obtengo mi comprobante?</summary><p>Después de confirmar verás tu folio y la opción de descargar un PDF. También puedes recuperarlo en Mis reservas.</p></details>
+        <details><summary>¿Puedo cancelar una cita?</summary><p>Entra en Mis reservas, busca tu próxima cita y selecciona Cancelar. El horario volverá a estar disponible.</p></details>
+      </section>
+      <footer>TurnoLab <a href="#welcome">Volver arriba ↑</a></footer>
     </section>
     <section id="access" hidden>
       <div class="pitch">

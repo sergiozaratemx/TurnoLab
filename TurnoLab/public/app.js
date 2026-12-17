@@ -11,6 +11,7 @@ if(mobileLab){
     fetch('/api/google/status').then(r=>r.json()).then(data=>{
       if(data.google){
         if(data.personal){
+          document.getElementById("join").hidden=true;
           banner.textContent='Dental Sonrisa · Prueba personal con correo real. No ingreses datos médicos.';
           document.querySelectorAll('#auth label,#auth-submit,#auth-mode').forEach(el=>el.hidden=true);
           document.getElementById('auth-intro').textContent='Usa la cuenta de Google autorizada para recibir tus avisos.';
@@ -406,8 +407,44 @@ function renderDirectory() {
 $('query').oninput=renderDirectory;
 $('nav-inicio').onclick=()=>showScreen('inicio');
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>showScreen(b.dataset.go));
-let offset=1, pending=null, previewRequest;
+let offset=1, pending=null, previewRequest, setupIntent=false;
+function menu(open=false){
+  $('public-links').classList.toggle('expanded',open);
+  $('menu-toggle').setAttribute('aria-expanded',String(open));
+}
+$('menu-toggle').onclick=()=>menu(!$('public-links').classList.contains('expanded'));
+$('public-links').onclick=()=>menu();
+document.addEventListener('keydown',e=>{if(e.key==='Escape')menu();});
+$('new-practice').onclick=()=>{setupIntent=true;openAccess(true);};
+function drawClock(){
+  const c=$('clock-art'),ctx=c.getContext('2d');
+  ctx.setTransform(2,0,0,2,560,500);
+  const tau=Math.PI*2;
+  const color=ctx.createLinearGradient(-170,-120,180,140);
+  color.addColorStop(0,'#ffb044');color.addColorStop(.52,'#ff6225');color.addColorStop(1,'#ff3b76');
+  ctx.fillStyle=color;
+  for(let i=0;i<65;i++){
+    const r=76+i*2.85;
+    for(let k=0;k<224;k++){
+      const a=k*tau/224+i*.0016;
+      const wave=Math.sin(a*3+i*.08)*Math.cos(a*2-i*.045);
+      const radius=r+wave*(i*.46);
+      ctx.globalAlpha=(.48+.4*Math.sin(i*.17+a*4))*Math.sin(i*Math.PI/65);
+      ctx.beginPath();ctx.arc(Math.cos(a)*radius,Math.sin(a)*radius,1.45+wave*.65,0,tau);ctx.fill();
+    }
+  }
+  ctx.globalAlpha=1;ctx.strokeStyle=color;
+  for(let i=0;i<60;i++){
+    const a=i*tau/60,r=i%5?171:157;
+    ctx.lineWidth=i%5?1.6:4;ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);ctx.lineTo(Math.cos(a)*180,Math.sin(a)*180);ctx.stroke();
+  }
+  ctx.lineCap='round';ctx.lineJoin='round';ctx.lineWidth=11;
+  ctx.beginPath();ctx.moveTo(-72,-46);ctx.lineTo(0,0);ctx.lineTo(97,-78);ctx.stroke();
+  ctx.beginPath();ctx.arc(0,0,11,0,tau);ctx.fill();
+}
+drawClock();
 function welcome() {
+  setupIntent=false;
   pending=null;
   $('access').hidden=true;
   $('welcome').hidden=$('enter').hidden=false;
@@ -422,6 +459,7 @@ function welcome() {
   showServices();
 }
 function openAccess(create=false) {
+  menu();
   $('welcome').hidden=$('enter').hidden=true;
   $('access').hidden=false;
   updateAuth(create);
@@ -586,6 +624,7 @@ function showScreen(next) {
 }
 
 function updateAuth(create) {
+  if (document.getElementById('join').hidden) return;
   createMode = create;
   $('name-label').hidden = !create;
   ui.name.required = create;
@@ -694,7 +733,7 @@ ui.auth.addEventListener('submit', async event => {
       $('service').value=pending.service;
       picked=pending.id;
       showScreen('agenda');
-    }else {pending=null;showScreen('inicio');}
+    }else {pending=null;showScreen(setupIntent?'configurar':'inicio');setupIntent=false;}
   } catch (error) {
     say(error.message, 'error');
   } finally {
