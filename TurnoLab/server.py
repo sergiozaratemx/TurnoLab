@@ -866,12 +866,13 @@ def create_server(host, port, db_path, classroom=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Agenda local de TurnoLab')
     parser.add_argument('--port', type=int, default=8091)
+    parser.add_argument('--host', default='127.0.0.1')
     parser.add_argument('--db', type=Path, default=BASE / 'turnolab.sqlite3')
     parser.add_argument('--aula', action='store_true', help='Crea las cuentas de práctica en la base local.')
     parser.add_argument('--abrir', action='store_true', help='Abre TurnoLab en el navegador predeterminado.')
     options = parser.parse_args()
     local_config.load_mail()
-    with create_server('127.0.0.1', options.port, options.db, options.aula) as server:
+    with create_server(options.host, options.port, options.db, options.aula) as server:
         url = f'http://127.0.0.1:{server.server_port}'
         print(f'TurnoLab disponible en {url}', flush=True)
         if notices.configured():

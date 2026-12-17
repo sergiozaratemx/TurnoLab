@@ -1,0 +1,18 @@
+name: turnolab
+services:
+  web:
+    image: turnolab:local
+    build: ./TurnoLab
+    ports:
+      - "127.0.0.1:18091:18091"
+    volumes:
+      - datos:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18091/',timeout=3).close()"]
+      interval: 10s
+      start_period: 5s
+      start_interval: 1s
+      timeout: 5s
+      retries: 5
+volumes:
+  datos:

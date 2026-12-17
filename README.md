@@ -1,7 +1,22 @@
 # TurnoLab
 Agenda local de citas | Sergio Ángel Juárez Zárate | UTSLP
 
-## Inicio rápido
+## Docker Desktop · proyecto turnolab
+Extrae el ZIP completo. Inicia Docker Desktop con contenedores Linux y Compose 2.20.2 o posterior. Haz doble clic en **Abrir con Docker.cmd** junto a compose.yaml. La primera compilación necesita Internet para descargar Python 3.12. También puedes abrir una terminal en esta carpeta y ejecutar
+
+```sh
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Abre http://127.0.0.1:18091 en la misma computadora. Elige **Crear cuenta** y sigue los pasos 1 a 4 de abajo con datos ficticios. La instalación inicia sin cuentas de práctica. El servidor escucha dentro del contenedor y solo se publica en la interfaz local de la computadora.
+
+- **Pruebas** — `docker compose exec -T web python -m unittest -q` usa bases temporales.
+- **Pausa y reanudación** — `docker compose stop` y `docker compose start`. Con la imagen ya construida puedes iniciar sin recompilar.
+- **Diagnóstico** — `docker compose logs --tail 30 web`. Mantén libre el puerto 18091.
+- **Datos** — SQLite guarda /data/turnolab.sqlite3 en el volumen turnolab_datos. Evita `docker compose down -v` porque elimina ese volumen. La base portátil, los perfiles de Google y el correo de Windows se mantienen separados. Docker muestra los avisos en vista previa. Para Google y Gmail usa los iniciadores específicos de Windows.
+
+## Inicio rápido sin Docker
 En Windows x64 descarga el ZIP del repositorio, extrae todo y abre **TurnoLab → Abrir TurnoLab.cmd**. Deja abierta la consola. Incluye Python portátil. En otros sistemas usa Python 3.12 desde la carpeta TurnoLab con `python3 server.py --aula --abrir`.
 
 1. Selecciona **Crear cuenta**. Registra nombre, correo y contraseña de ocho caracteres o más.
