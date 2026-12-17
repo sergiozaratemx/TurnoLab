@@ -57,6 +57,25 @@ def tunnel():
     dest.write_bytes(data)
     return str(dest)
 
+def announce_when_ready(origin, stop, open_browser):
+    url=origin+'/dental-sonrisa'
+    attempts=0
+    while not stop.is_set():
+        try:
+            with urlopen(url,timeout=6) as response:
+                ready=response.status==200 and b'Agenda de turnos' in response.read()
+            if ready and not stop.is_set():
+                print('Liga para celular:',url,flush=True)
+                print('Crea tu propio espacio en',origin,flush=True)
+                if open_browser: webbrowser.open(url)
+                return
+        except OSError:
+            pass
+        attempts+=1
+        if attempts==5:
+            print('Sin conexión pública todavía. Prueba otra red que permita el puerto 7844 o usa Probar en WiFi.cmd. Se seguirá intentando.',flush=True)
+        stop.wait(min(15,attempts*2))
+
 if __name__=='__main__':
     if '--wifi' in sys.argv:
         import socket,ipaddress
@@ -75,17 +94,18 @@ if __name__=='__main__':
     with tempfile.TemporaryDirectory() as d, public_server(Path(d)/'mobile.db') as http:
         threading.Thread(target=http.serve_forever,daemon=True).start()
         print('Prueba temporal. No utilices datos personales. Cierra la ventana para terminar.',flush=True)
-        with subprocess.Popen([tunnel(),'tunnel','--no-autoupdate','--protocol','http2','--url',f'http://127.0.0.1:{http.server_port}'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
+        stop=threading.Event()
+        with subprocess.Popen([tunnel(),'tunnel','--no-autoupdate','--protocol','auto','--url',f'http://127.0.0.1:{http.server_port}'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0)) as proc:
             try:
                 shown=False
                 for line in proc.stdout:
                     match=re.search(r'https://[a-z0-9-]+\.trycloudflare\.com',line.decode(errors='ignore'))
                     if match and not shown:
                         shown=True
-                        print('Liga para celular:',match[0]+'/dental-sonrisa',flush=True)
-                        print('Crea tu propio espacio en',match[0],flush=True)
-                        if '--abrir' in sys.argv:webbrowser.open(match[0])
-                    if b'ERR' in line or b'trycloudflare.com' in line or b'Registered tunnel' in line:print(line.decode(errors='replace')[:170],flush=True)
+                        print('Verificando el acceso público a TurnoLab...',flush=True)
+                        threading.Thread(target=announce_when_ready,args=(match[0],stop,'--abrir' in sys.argv),daemon=True).start()
+                    if b'ERR' in line and not match:print(line.decode(errors='replace')[:170],flush=True)
             finally:
+                stop.set()
                 proc.terminate()
                 http.shutdown()
