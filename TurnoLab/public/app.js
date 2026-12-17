@@ -421,7 +421,9 @@ function drawClock(){
   ctx.setTransform(2,0,0,2,560,500);
   const tau=Math.PI*2;
   const color=ctx.createLinearGradient(-170,-120,180,140);
-  color.addColorStop(0,'#ffb044');color.addColorStop(.52,'#ff6225');color.addColorStop(1,'#ff3b76');
+  const palette=getComputedStyle(document.documentElement);
+  ['--mint','--aqua','--blue'].forEach((token,i)=>color.addColorStop(i/2,palette.getPropertyValue(token).trim()));
+  ctx.clearRect(-280,-250,560,500);
   ctx.fillStyle=color;
   for(let i=0;i<65;i++){
     const r=76+i*2.85;
@@ -442,7 +444,21 @@ function drawClock(){
   ctx.beginPath();ctx.moveTo(-72,-46);ctx.lineTo(0,0);ctx.lineTo(97,-78);ctx.stroke();
   ctx.beginPath();ctx.arc(0,0,11,0,tau);ctx.fill();
 }
-drawClock();
+const theme=$('theme');
+theme.value=initialMode;
+if (!theme.value) theme.value='auto';
+function updateTheme(){
+  applyTheme(theme.value);
+  $('theme-label').textContent=theme.selectedOptions[0].textContent;
+  theme.title='Tema · '+$('theme-label').textContent;
+  drawClock();
+}
+theme.onchange=()=>{
+  try {localStorage.setItem('turnolab.theme',theme.value);}catch{}
+  updateTheme();
+};
+systemDark.addEventListener('change',()=>{if(theme.value==='auto')updateTheme();});
+updateTheme();
 function welcome() {
   setupIntent=false;
   pending=null;
@@ -953,7 +969,7 @@ $('slug').oninput = () => {
   $('slug').value = $('slug').value.toLowerCase().replace(/^\/+/, '');
   $('preview-url').textContent = $('slug').value ? location.origin + '/' + $('slug').value : 'Se generará a partir del nombre.';
 };
-function applyColor(hex='#202126',el=document.documentElement){
+function applyColor(hex='#006b73',el=document.documentElement){
   const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255);
   const lum=rgb.reduce((v,c,i)=>v+[.2126,.7152,.0722][i]*(c<=.04045?c/12.92:((c+.055)/1.055)**2.4),0);
   el.style.setProperty('--brand',hex);

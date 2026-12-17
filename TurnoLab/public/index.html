@@ -3,6 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TurnoLab · Agenda de turnos</title>
+<script>
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme(mode) {
+    document.documentElement.dataset.theme = mode === 'auto' ? (systemDark.matches ? 'dark' : 'light') : mode;
+  }
+  let initialMode='auto';
+  try { initialMode=localStorage.getItem('turnolab.theme') || 'auto'; } catch {}
+  applyTheme(initialMode);
+</script>
 <link rel='icon' type='image/svg+xml' href='/favicon.svg'>
 <link rel="stylesheet" href="/style.css">
 <script type="module" src="/app.js"></script>
@@ -18,6 +27,17 @@
         <button id="nav-admin" hidden>Administración</button>
       </nav>
       <div id="public-links"><a href="#availability">Reservar cita</a><a href="#professionals">Para profesionales</a><a href="#help">Ayuda</a></div>
+      <label class="theme-switch">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor"/>
+        </svg>
+        <span id="theme-label" aria-hidden="true"></span>
+        <select id="theme" aria-label="Tema de la interfaz">
+          <option value="auto">Automático</option>
+          <option value="light">Claro</option>
+          <option value="dark">Oscuro</option>
+        </select>
+      </label>
       <button id="enter" hidden>Iniciar sesión</button>
       <button id="menu-toggle" aria-label="Menú" aria-controls="public-links" aria-expanded="false"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7"><path d="M2 7h20M2 16h20"/></svg></button>
       <button id="logout" class="session" hidden>Cerrar sesión</button>
